@@ -1,0 +1,22 @@
+Functional Requirements:
+
+- Three Roles (Student, Staff, Event Manager)
+- Each Role can Login and Sign Up for his account.
+
+- Event Manager can add events (ID, title, date, capacity, available seats, registration statues "Fully booked - Finished - Cancelled - Available", location, have a waiting list or not)
+
+- Student and Staff can search for an event and and view the number of available seats.
+
+"No Seat IDs, just a capacity number that increases and decreases with registeration"
+
+- Student and Staff can register for an event each will have different registration policy and Notify. <Strategy DP>
+- Student and Staff can unregister for an event each and Noitfy.
+- If the capacity of an event is full, any new registered participants enter a waiting list (infinite capacity), and when a seat become available register the first participant in the waiting list to the event automatically and notify him.
+- Student and Staff can view all Notifications with the order of receive.
+
+- A Manager can update or cancel an event.
+- If a Manager cancelled or changed the event date or anything will notify all registered participants.
+- Manager can view and search for all registered participants (name, email, Role)
+- Manager can register/unregister(Notify the registered and the unregistered with a Message) for any participant he want.
+
+"The whole system must reject duplicate registration and invalid cancellations"

@@ -1,0 +1,521 @@
+@startuml Campus_Event_Management_Final_UML
+
+title Campus Event Management System — Final UML Class Diagram\n(6 Finalized Patterns: 1. MVC, 2. Strategy, 3. Observer, 4. Facade, 5. Template Method, 6. State)\nConsole-Based View Contract
+
+' ============================================================
+' DIAGRAM STYLING & ORTHOGONAL ROUTING (HORIZONTAL & VERTICAL)
+' ============================================================
+top to bottom direction
+skinparam linetype ortho
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam nodesep 55
+skinparam ranksep 65
+
+skinparam package {
+    BackgroundColor #FAFAFA
+    BorderColor #555555
+    FontStyle bold
+}
+
+skinparam class {
+    BackgroundColor #FFFFFF
+    BorderColor #2C3E50
+    HeaderBackgroundColor #ECF0F1
+}
+
+' ============================================================
+' APPLICATION ENTRY POINT
+' ============================================================
+package "Application Entry" #F4F6F7 {
+    class Main {
+        + {static} main(args: String[]): void
+        - {static} seedSampleDataIfNeeded(facade: CampusEventFacade): void
+    }
+}
+
+' ============================================================
+' PATTERN 1: MVC — VIEW & CONTROLLER BOUNDARIES
+' (Console-Based View with Swappable IEventView Contract)
+' ============================================================
+package "Pattern 1: MVC — View Module (Console-Based)" #E8F8F5 {
+    interface IEventView <<interface>> {
+        + showAuthMenu(): int
+        + showMainMenu(role: Role): int
+        + promptInput(label: String): String
+        + promptInt(label: String): int
+        + promptBoolean(label: String): boolean
+        + displayEvents(events: List<Event>): void
+        + displayParticipants(participants: List<Person>): void
+        + displayNotifications(notifications: List<Notification>): void
+        + showMessage(message: String): void
+        + showError(error: String): void
+    }
+
+    class ConsoleView {
+        - scanner: Scanner
+        + ConsoleView()
+        + showAuthMenu(): int
+        + showMainMenu(role: Role): int
+        + promptInput(label: String): String
+        + promptInt(label: String): int
+        + promptBoolean(label: String): boolean
+        + displayEvents(events: List<Event>): void
+        + displayParticipants(participants: List<Person>): void
+        + displayNotifications(notifications: List<Notification>): void
+        + showMessage(message: String): void
+        + showError(error: String): void
+    }
+}
+
+package "Pattern 1: MVC — Controller Module" #EBF5FB {
+    class AppController {
+        - view: IEventView
+        - eventFacade: CampusEventFacade
+        - currentUser: Person
+        + AppController(view: IEventView, eventFacade: CampusEventFacade)
+        + run(): void
+        - handleAuthLoop(): void
+        - handleSignUp(): void
+        - handleLogin(): void
+        - handleLogout(): void
+        - handleStudentOrStaffMenu(): void
+        - handleEventManagerMenu(): void
+        + getCurrentUser(): Person
+    }
+}
+
+' ============================================================
+' PATTERN 1: MVC — MODEL LAYER (CONTAINS SUBSYSTEMS & PATTERNS 2–6)
+' ============================================================
+package "Pattern 1: MVC — Model Layer" #FDFEFE {
+
+    ' --------------------------------------------------------
+    ' PATTERN 4: FACADE MODULE (UNIFIED SUBSYSTEM ENTRY)
+    ' --------------------------------------------------------
+    package "Pattern 4: Facade Module" #FEF9E7 {
+        class CampusEventFacade <<Facade>> {
+            - personModel: PersonModel
+            - eventModel: EventModel
+            - registrationModel: RegistrationModel
+            + CampusEventFacade()
+            + CampusEventFacade(personModel: PersonModel, eventModel: EventModel, registrationModel: RegistrationModel)
+            - initializeObservers(): void
+            - resolveStrategy(role: Role): RegistrationStrategy
+            - ensureManagerRole(caller: Person): void
+            + signUp(name: String, email: String, password: String, role: Role, extraInfo: String): Person
+            + login(email: String, password: String): Person
+            + getAllEvents(): List<Event>
+            + searchEvents(keyword: String): List<Event>
+            + registerForEvent(caller: Person, eventId: int): String
+            + unregisterFromEvent(caller: Person, eventId: int): String
+            + getNotifications(caller: Person): List<Notification>
+            + addEvent(caller: Person, title: String, date: String, location: String, capacity: int, hasWaitingList: boolean): Event
+            + updateEvent(caller: Person, eventId: int, title: String, date: String, location: String, newStatus: EventStatus): void
+            + cancelEvent(caller: Person, eventId: int): void
+            + getRegisteredParticipants(caller: Person, eventId: int): List<Person>
+            + searchRegisteredParticipants(caller: Person, eventId: int, query: String): List<Person>
+            + managerRegisterParticipant(caller: Person, eventId: int, targetUserId: int, message: String): void
+            + managerUnregisterParticipant(caller: Person, eventId: int, targetUserId: int, message: String): void
+        }
+    }
+
+    ' --------------------------------------------------------
+    ' PATTERN 2: STRATEGY MODULE (REGISTRATION POLICIES)
+    ' --------------------------------------------------------
+    package "Pattern 2: Strategy Module (Registration Policies)" #F5EEF8 {
+        interface RegistrationStrategy <<interface>> {
+            + validateEligibility(participant: Person, event: Event, activeRegistrations: List<Registration>): void
+            + insertIntoWaitlist(waitlistEntry: Registration, allRegistrations: List<Registration>, personModel: PersonModel): void
+        }
+
+        class StudentRegistrationStrategy {
+            - {static} MAX_ACTIVE_REGISTRATIONS: int = 3
+            + StudentRegistrationStrategy()
+            + validateEligibility(participant: Person, event: Event, activeRegistrations: List<Registration>): void
+            + insertIntoWaitlist(waitlistEntry: Registration, allRegistrations: List<Registration>, personModel: PersonModel): void
+        }
+
+        class StaffRegistrationStrategy {
+            - {static} MAX_ACTIVE_REGISTRATIONS: int = 10
+            + StaffRegistrationStrategy()
+            + validateEligibility(participant: Person, event: Event, activeRegistrations: List<Registration>): void
+            + insertIntoWaitlist(waitlistEntry: Registration, allRegistrations: List<Registration>, personModel: PersonModel): void
+        }
+    }
+
+    ' --------------------------------------------------------
+    ' PATTERN 3: OBSERVER MODULE (PARTICIPANT NOTIFICATIONS)
+    ' --------------------------------------------------------
+    package "Pattern 3: Observer Module (Participant Notifications)" #FDEDEC {
+        interface EventSubject <<interface>> {
+            + attach(observer: EventObserver): void
+            + detach(observer: EventObserver): void
+            + notifyObservers(event: Event, recipients: List<Person>, message: String): void
+        }
+
+        interface EventObserver <<interface>> {
+            + update(event: Event, recipients: List<Person>, message: String): void
+        }
+
+        class ParticipantNotificationObserver {
+            - personModel: PersonModel
+            + ParticipantNotificationObserver(personModel: PersonModel)
+            + update(event: Event, recipients: List<Person>, message: String): void
+        }
+    }
+
+    ' --------------------------------------------------------
+    ' CORE MODEL SUBSYSTEMS MODULE
+    ' --------------------------------------------------------
+    package "Model Subsystems Module" #EAFAF1 {
+        class PersonModel {
+            - jsonHandler: JsonHandler<Person>
+            - accounts: List<Person>
+            + PersonModel(jsonHandler: JsonHandler<Person>)
+            + createAccount(name: String, email: String, password: String, role: Role, extraInfo: String): Person
+            + authenticate(email: String, password: String): Person
+            + findById(userId: int): Person
+            + findByEmail(email: String): Person
+            + getAllAccounts(): List<Person>
+            + saveChanges(): void
+        }
+
+        class EventModel {
+            - jsonHandler: JsonHandler<Event>
+            - events: List<Event>
+            - observers: List<EventObserver>
+            + EventModel(jsonHandler: JsonHandler<Event>)
+            + createEvent(title: String, date: String, location: String, capacity: int, hasWaitingList: boolean): Event
+            + updateEvent(eventId: int, title: String, date: String, location: String, newStatus: EventStatus, notifyUsers: List<Person>): void
+            + cancelEvent(eventId: int, notifyUsers: List<Person>): void
+            + findById(eventId: int): Event
+            + getAllEvents(): List<Event>
+            + searchEvents(keyword: String): List<Event>
+            + saveChanges(): void
+            + attach(observer: EventObserver): void
+            + detach(observer: EventObserver): void
+            + notifyObservers(event: Event, recipients: List<Person>, message: String): void
+        }
+
+        class RegistrationModel {
+            - jsonHandler: JsonHandler<Registration>
+            - registrations: List<Registration>
+            - strategy: RegistrationStrategy
+            - observers: List<EventObserver>
+            + RegistrationModel(jsonHandler: JsonHandler<Registration>)
+            + setStrategy(strategy: RegistrationStrategy): void
+            + register(participant: Person, event: Event, personModel: PersonModel, customMessage: String): boolean
+            + unregister(participant: Person, event: Event, personModel: PersonModel, customMessage: String): Person
+            + isAlreadyRegisteredOrWaitlisted(eventId: int, participantId: int): boolean
+            + getConfirmedParticipants(eventId: int, personModel: PersonModel): List<Person>
+            + getWaitlistedParticipants(eventId: int, personModel: PersonModel): List<Person>
+            + getActiveRegistrationsByUser(participantId: int): List<Registration>
+            + saveChanges(): void
+            + attach(observer: EventObserver): void
+            + detach(observer: EventObserver): void
+            + notifyObservers(event: Event, recipients: List<Person>, message: String): void
+        }
+    }
+
+    ' --------------------------------------------------------
+    ' PATTERN 5: TEMPLATE METHOD MODULE (JSON PERSISTENCE)
+    ' --------------------------------------------------------
+    package "Pattern 5: Template Method Module (JSON Persistence)" #E8F6F3 {
+        abstract class "JsonHandler<T>" as JsonHandler <<abstract>> {
+            # filePath: String
+            + JsonHandler(filePath: String)
+            + {final} loadAll(): List<T>
+            + {final} saveAll(items: List<T>): void
+            - ensureFileExists(): void
+            + getFilePath(): String
+            # {abstract} parseItem(jsonObj: JSONObject): T
+            # {abstract} serializeItem(item: T): JSONObject
+            # postLoad(items: List<T>): void
+        }
+
+        class AccountJsonHandler {
+            + AccountJsonHandler(filePath: String)
+            # parseItem(jsonObj: JSONObject): Person
+            # serializeItem(person: Person): JSONObject
+            # postLoad(items: List<Person>): void
+        }
+
+        class EventJsonHandler {
+            + EventJsonHandler(filePath: String)
+            # parseItem(jsonObj: JSONObject): Event
+            # serializeItem(event: Event): JSONObject
+            # postLoad(items: List<Event>): void
+        }
+
+        class RegistrationJsonHandler {
+            + RegistrationJsonHandler(filePath: String)
+            # parseItem(jsonObj: JSONObject): Registration
+            # serializeItem(registration: Registration): JSONObject
+        }
+
+        note bottom of JsonHandler
+            Local JSON Persistence Files:
+            1. Accounts.json -> AccountJsonHandler
+            2. Events.json -> EventJsonHandler
+            3. Registrations.json -> RegistrationJsonHandler
+        end note
+    }
+
+    ' --------------------------------------------------------
+    ' PATTERN 6: STATE MODULE (EVENT LIFECYCLE)
+    ' --------------------------------------------------------
+    package "Pattern 6: State Module (Event Status Lifecycle)" #FEF5E7 {
+        interface EventState <<interface>> {
+            + onRegister(event: Event): boolean
+            + onSeatReleased(event: Event, promotedFromWaitlist: boolean): void
+            + onUpdate(event: Event, title: String, date: String, location: String): void
+            + onCancel(event: Event): void
+            + onFinish(event: Event): void
+            + getStatus(): EventStatus
+        }
+
+        class AvailableState {
+            + AvailableState()
+            + onRegister(event: Event): boolean
+            + onSeatReleased(event: Event, promotedFromWaitlist: boolean): void
+            + onUpdate(event: Event, title: String, date: String, location: String): void
+            + onCancel(event: Event): void
+            + onFinish(event: Event): void
+            + getStatus(): EventStatus
+        }
+
+        class FullyBookedState {
+            + FullyBookedState()
+            + onRegister(event: Event): boolean
+            + onSeatReleased(event: Event, promotedFromWaitlist: boolean): void
+            + onUpdate(event: Event, title: String, date: String, location: String): void
+            + onCancel(event: Event): void
+            + onFinish(event: Event): void
+            + getStatus(): EventStatus
+        }
+
+        class FinishedState {
+            + FinishedState()
+            + onRegister(event: Event): boolean
+            + onSeatReleased(event: Event, promotedFromWaitlist: boolean): void
+            + onUpdate(event: Event, title: String, date: String, location: String): void
+            + onCancel(event: Event): void
+            + onFinish(event: Event): void
+            + getStatus(): EventStatus
+        }
+
+        class CancelledState {
+            + CancelledState()
+            + onRegister(event: Event): boolean
+            + onSeatReleased(event: Event, promotedFromWaitlist: boolean): void
+            + onUpdate(event: Event, title: String, date: String, location: String): void
+            + onCancel(event: Event): void
+            + onFinish(event: Event): void
+            + getStatus(): EventStatus
+        }
+    }
+
+    ' --------------------------------------------------------
+    ' DOMAIN ENTITIES MODULE
+    ' --------------------------------------------------------
+    package "Domain Entities Module" #F2F3F4 {
+        enum Role <<enumeration>> {
+            STUDENT
+            STAFFMEMBER
+            EVENTMANAGER
+        }
+
+        enum EventStatus <<enumeration>> {
+            AVAILABLE
+            FULLY_BOOKED
+            FINISHED
+            CANCELLED
+        }
+
+        abstract class Person <<abstract>> {
+            - {static} idCounter: int
+            - id: int
+            - name: String
+            - email: String
+            - password: String
+            - role: Role
+            - notifications: List<Notification>
+            + Person(id: int, name: String, email: String, password: String, role: Role)
+            + {static} nextId(): int
+            + {static} updateIdCounter(maxId: int): void
+            + getId(): int
+            + getName(): String
+            + setName(name: String): void
+            + getEmail(): String
+            + setEmail(email: String): void
+            + getPassword(): String
+            + checkPassword(password: String): boolean
+            + getRole(): Role
+            + addNotification(notification: Notification): void
+            + getNotifications(): List<Notification>
+        }
+
+        class Student {
+            - facultyId: String
+            + Student(id: int, name: String, email: String, password: String, facultyId: String)
+            + getFacultyId(): String
+            + setFacultyId(facultyId: String): void
+        }
+
+        class StaffMember {
+            - title: String
+            + StaffMember(id: int, name: String, email: String, password: String, title: String)
+            + getTitle(): String
+            + setTitle(title: String): void
+        }
+
+        class EventManager {
+            + EventManager(id: int, name: String, email: String, password: String)
+        }
+
+        class Notification {
+            - message: String
+            - timestamp: String
+            + Notification(message: String, timestamp: String)
+            + getMessage(): String
+            + getTimestamp(): String
+            + toString(): String
+        }
+
+        class Event {
+            - {static} idCounter: int
+            - id: int
+            - title: String
+            - date: String
+            - location: String
+            - capacity: int
+            - availableSeats: int
+            - hasWaitingList: boolean
+            - status: EventStatus
+            - currentState: EventState
+            + Event(id: int, title: String, date: String, location: String, capacity: int, hasWaitingList: boolean)
+            + {static} nextId(): int
+            + {static} updateIdCounter(maxId: int): void
+            + requestSeat(): boolean
+            + releaseSeat(promotedFromWaitlist: boolean): void
+            + updateDetails(title: String, date: String, location: String): void
+            + cancel(): void
+            + finish(): void
+            + setState(state: EventState): void
+            + getState(): EventState
+            + syncStateFromStatus(): void
+            + decrementAvailableSeats(): void
+            + incrementAvailableSeats(): void
+            + getId(): int
+            + getTitle(): String
+            + setTitle(title: String): void
+            + getDate(): String
+            + setDate(date: String): void
+            + getLocation(): String
+            + setLocation(location: String): void
+            + getCapacity(): int
+            + getAvailableSeats(): int
+            + hasWaitingList(): boolean
+            + getStatus(): EventStatus
+            + setStatus(status: EventStatus): void
+        }
+
+        class Registration {
+            - eventId: int
+            - participantId: int
+            - waitlisted: boolean
+            - timestamp: String
+            + Registration(eventId: int, participantId: int, waitlisted: boolean, timestamp: String)
+            + getEventId(): int
+            + getParticipantId(): int
+            + isWaitlisted(): boolean
+            + setWaitlisted(waitlisted: boolean): void
+            + getTimestamp(): String
+        }
+    }
+}
+
+' ============================================================
+' ALL UML RELATIONSHIPS (STRICT COMPOSITION, AGGREGATION & ORTHO)
+' ============================================================
+
+' --- Application Bootstrap (Instantiation Dependencies) ---
+Main ..> ConsoleView : instantiates
+Main ..> CampusEventFacade : instantiates
+Main ..> AppController : instantiates
+
+' --- Pattern 1: MVC Relationships ---
+IEventView <|.. ConsoleView
+AppController o-- "1" IEventView : - view
+AppController o-- "1" CampusEventFacade : - eventFacade
+AppController --> "0..1" Person : - currentUser
+
+' --- Pattern 4: Facade Relationships ---
+CampusEventFacade o-- "1" PersonModel : - personModel
+CampusEventFacade o-- "1" EventModel : - eventModel
+CampusEventFacade o-- "1" RegistrationModel : - registrationModel
+CampusEventFacade ..> StudentRegistrationStrategy : selects
+CampusEventFacade ..> StaffRegistrationStrategy : selects
+CampusEventFacade ..> ParticipantNotificationObserver : wires
+CampusEventFacade ..> AccountJsonHandler : wires
+CampusEventFacade ..> EventJsonHandler : wires
+CampusEventFacade ..> RegistrationJsonHandler : wires
+
+' --- Pattern 2: Strategy Relationships ---
+RegistrationStrategy <|.. StudentRegistrationStrategy
+RegistrationStrategy <|.. StaffRegistrationStrategy
+RegistrationModel o-- "0..1" RegistrationStrategy : - strategy
+
+' --- Pattern 3: Observer Relationships ---
+EventSubject <|.. EventModel
+EventSubject <|.. RegistrationModel
+EventSubject ..> EventObserver : notifies
+EventModel o-- "*" EventObserver : - observers
+RegistrationModel o-- "*" EventObserver : - observers
+
+EventObserver <|.. ParticipantNotificationObserver
+ParticipantNotificationObserver --> "1" PersonModel : - personModel
+ParticipantNotificationObserver ..> Notification : creates
+
+' --- Model Subsystems & Template Method Persistence Relationships ---
+PersonModel o-- "1" JsonHandler : - jsonHandler
+EventModel o-- "1" JsonHandler : - jsonHandler
+RegistrationModel o-- "1" JsonHandler : - jsonHandler
+
+PersonModel o-- "*" Person : - accounts
+EventModel o-- "*" Event : - events
+RegistrationModel *-- "*" Registration : - registrations
+
+' --- Pattern 5: Template Method Relationships ---
+JsonHandler <|-- AccountJsonHandler
+JsonHandler <|-- EventJsonHandler
+JsonHandler <|-- RegistrationJsonHandler
+
+AccountJsonHandler ..> Person : parses / serializes
+EventJsonHandler ..> Event : parses / serializes
+RegistrationJsonHandler ..> Registration : parses / serializes
+
+' --- Pattern 6: State Relationships ---
+Event *-- "1" EventState : - currentState
+Event --> "1" EventStatus : - status
+EventState ..> Event : updates context
+
+EventState <|.. AvailableState
+EventState <|.. FullyBookedState
+EventState <|.. FinishedState
+EventState <|.. CancelledState
+
+' --- Domain Entity Relationships ---
+Person <|-- Student
+Person <|-- StaffMember
+Person <|-- EventManager
+
+Person --> "1" Role : - role
+Person *-- "*" Notification : - notifications
+
+Registration ..> Event : references eventId
+Registration ..> Person : references participantId
+
+@enduml
