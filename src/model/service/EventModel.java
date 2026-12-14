@@ -10,12 +10,10 @@ import model.observer.EventObserver;
 import model.observer.EventSubject;
 import model.persistence.JsonHandler;
 
-/**
- * event catalog; also a Subject that announces updates and cancellations
- */
+//event catalog; also a Subject that announces updates and cancellations
 public class EventModel implements EventSubject {
 
-    // handles saving and loading Event objects from JSON files
+    // handles saving and loading Event objects from JSON files "the data access layer"
     // final means the reference to the JsonHandler cannot be reassigned after initialization
     private final JsonHandler<Event> jsonHandler;
 
@@ -44,7 +42,7 @@ public class EventModel implements EventSubject {
         // validate the required text fields before creating the event
         // isBlank checks for null values or strings containing only spaces
         if (isBlank(title) || isBlank(date) || isBlank(location)) {
-            throw new IllegalArgumentException("Title, date and location are required.");
+            throw new IllegalArgumentException("Title, date or location is required.");
         }
 
         // make sure the event capacity is greater than zero
@@ -284,3 +282,5 @@ public class EventModel implements EventSubject {
         return text == null || text.trim().isEmpty();
     }
 }
+
+

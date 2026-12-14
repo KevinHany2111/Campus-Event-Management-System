@@ -18,3 +18,4 @@ public class FinishedState extends ClosedState {
         return "finished";
     }
 }
+

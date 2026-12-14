@@ -77,3 +77,4 @@ public class FullyBookedState implements EventState {
         return EventStatus.FULLY_BOOKED;
     }
 }
+

@@ -19,27 +19,31 @@ public class Event {
     // the event ID cannot be changed after creation
     private final int id;
 
+    // other event details can be updated after creation, so they are not final
     private String title;
     private String date;
     private String location;
 
     // the total number of seats in the event
-    // final because the event capacity should not change after creation
-    private final int capacity;
+    private int capacity;
 
     // stores how many seats are currently available
     // this value changes whenever a participant registers or releases a seat
     private int availableSeats;
 
     // indicates whether participants can join a waiting list when all seats are booked
-    // final because this option is fixed when the event is created
+    // final because this option is fixed once the event is created
     private final boolean hasWaitingList;
 
     // stores the current event status such as AVAILABLE or FULLY_BOOKED
+    // just an enumeration value stores state name not the full state object
+    // info about the event just a simple view
     private EventStatus status;
 
     // reference to the current state object
     // the state object determines which operations are allowed and how they behave
+    // controls the event's behaviour based on its current state
+    // the one that controls the state of the event and delegates operations to the current state object
     private EventState currentState;
 
     // constructor used to create a new event with its initial information
@@ -92,7 +96,7 @@ public class Event {
 
         // delegate the registration operation to the current state
         // the result depends on the current state
-        // true means a seat was confirmed, false means the participant should be waitlisted
+        // true means a seat was confirmed false means the participant should be waitlisted
         return currentState.onRegister(this);
     }
 
@@ -267,3 +271,5 @@ public class Event {
         syncStateFromStatus();
     }
 }
+
+

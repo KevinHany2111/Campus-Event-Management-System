@@ -79,3 +79,4 @@ public class AvailableState implements EventState {
         return EventStatus.AVAILABLE;
     }
 }
+
