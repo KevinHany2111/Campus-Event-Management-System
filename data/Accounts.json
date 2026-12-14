@@ -1,0 +1,33 @@
+[
+    {
+        "id": 1,
+        "name": "Mona Ali",
+        "email": "mona@uni.edu",
+        "password": "1234",
+        "role": "STUDENT",
+        "facultyId": "2100123",
+        "notifications": [
+            {
+                "message": "You are registered for AI Workshop.",
+                "timestamp": "2026-12-08 10:15:00"
+            }
+        ]
+    },
+    {
+        "id": 2,
+        "name": "Dr. Ahmed Hassan",
+        "email": "ahmed@uni.edu",
+        "password": "1234",
+        "role": "STAFFMEMBER",
+        "title": "Lecturer",
+        "notifications": []
+    },
+    {
+        "id": 3,
+        "name": "Sara Manager",
+        "email": "sara@uni.edu",
+        "password": "admin",
+        "role": "EVENTMANAGER",
+        "notifications": []
+    }
+]
