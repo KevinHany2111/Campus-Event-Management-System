@@ -50,9 +50,23 @@ public class Event {
     public Event(int id, String title, String date, String location,
                  int capacity, boolean hasWaitingList) {
 
+        // a brand new event has no registrations, so availableSeats starts equal to capacity
+        // this(...) calls the constructor below so the validation is written only once
+        this(id, title, date, location, capacity, capacity, hasWaitingList);
+    }
+
+    // constructor used when loading an event from JSON, where availableSeats was saved
+    public Event(int id, String title, String date, String location,
+                 int capacity, int availableSeats, boolean hasWaitingList) {
+
         // validate the capacity to make sure the event has at least one seat
         if (capacity <= 0) {
             throw new IllegalArgumentException("Capacity must be greater than zero.");
+        }
+
+        // make sure the saved available seats value is between 0 and the capacity
+        if (availableSeats < 0 || availableSeats > capacity) {
+            throw new IllegalArgumentException("Available seats must be between 0 and capacity.");
         }
 
         // initialize the event attributes using the values received from the constructor
@@ -63,7 +77,8 @@ public class Event {
         this.capacity = capacity;
 
         // initially all seats are available because no participants have registered yet
-        this.availableSeats = capacity;
+        // when loading from JSON, this keeps the saved number of available seats
+        this.availableSeats = availableSeats;
 
         // store whether the event supports a waiting list
         this.hasWaitingList = hasWaitingList;
@@ -271,5 +286,3 @@ public class Event {
         syncStateFromStatus();
     }
 }
-
-
