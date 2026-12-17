@@ -1,0 +1,194 @@
+/* Campus Events: one stylesheet for the window and the dialogs */
+
+.root {
+    ink: #1c2233;
+    quiet: #5c6375;
+    line: #d9dce4;
+    paper: #ffffff;
+    ground: #f3f1ec;
+    blue: #2b4391;
+    blue-dark: #21357a;
+    red: #a5302a;
+
+    -fx-font-size: 14px;
+    -fx-background-color: paper;
+    -fx-text-background-color: ink;
+    -fx-accent: blue;
+    -fx-focus-color: blue;
+    -fx-faint-focus-color: transparent;
+}
+
+.label { -fx-text-fill: ink; }
+.muted { -fx-text-fill: quiet; }
+.page-title { -fx-font-size: 26px; -fx-font-weight: bold; }
+.field-label { -fx-font-weight: bold; -fx-font-size: 13px; -fx-padding: 8 0 0 0; }
+.form-error {
+    -fx-text-fill: red;
+    -fx-background-color: #fbe9e7;
+    -fx-background-radius: 6;
+    -fx-padding: 10 12;
+}
+
+/* ---- Controls ---- */
+
+.button {
+    -fx-background-color: line, paper;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 6, 5;
+    -fx-text-fill: ink;
+    -fx-padding: 9 16;
+    -fx-cursor: hand;
+}
+.button:hover { -fx-background-color: #b9bfce, #f7f7fa; }
+.button:focused { -fx-background-color: blue, paper; -fx-background-insets: -1, 1; }
+.button.primary, .dialog-pane .button:default {
+    -fx-background-color: blue;
+    -fx-background-insets: 0;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+.button.primary:hover, .dialog-pane .button:default:hover { -fx-background-color: blue-dark; }
+.button.primary:focused, .dialog-pane .button:default:focused {
+    -fx-background-color: blue, paper, blue;
+    -fx-background-insets: -3, -1, 0;
+    -fx-background-radius: 8, 7, 6;
+}
+.button.danger-text { -fx-text-fill: red; }
+.dialog-pane .button.danger { -fx-background-color: red; -fx-background-insets: 0; -fx-text-fill: white; }
+.dialog-pane .button.danger:hover { -fx-background-color: #87241f; }
+.dialog-pane .button.danger:focused { -fx-background-color: red, paper, red; -fx-background-insets: -3, -1, 0; }
+
+.text-field, .combo-box, .date-picker, .text-area {
+    -fx-background-color: #b4b9c7, paper;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 6, 5;
+    -fx-prompt-text-fill: #6f7687;
+}
+.text-field { -fx-padding: 9 12; }
+.combo-box .list-cell { -fx-padding: 9 12; }
+.date-picker > .text-field { -fx-background-color: transparent; }
+.date-picker > .arrow-button { -fx-background-color: transparent; -fx-padding: 0 12; }
+.text-area .content { -fx-background-color: transparent; -fx-padding: 9 12; }
+.text-area .scroll-pane, .text-area .viewport { -fx-background-color: transparent; }
+.text-field:focused, .combo-box:focused, .date-picker:focused, .text-area:focused {
+    -fx-background-color: blue, paper;
+    -fx-background-insets: -1, 1;
+}
+
+.list-view, .table-view { -fx-background-color: transparent; -fx-padding: 0; }
+.scroll-pane, .scroll-pane > .viewport { -fx-background-color: transparent; }
+
+/* ---- Log in / sign up ---- */
+
+.auth-picture { -fx-background-color: linear-gradient(to bottom, #1d2f72, #4a68bd 65%, #f0a46c); }
+.auth-panel { -fx-background-color: paper; -fx-padding: 32 48; }
+.auth-title { -fx-font-size: 34px; -fx-font-weight: bold; }
+.segments { -fx-background-color: ground; -fx-background-radius: 8; -fx-padding: 4; }
+.segments .toggle-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: quiet;
+    -fx-padding: 8 16;
+    -fx-background-radius: 6;
+    -fx-cursor: hand;
+}
+.segments .toggle-button:selected { -fx-background-color: paper; -fx-text-fill: ink; -fx-font-weight: bold; }
+.segments .toggle-button:focused { -fx-border-color: blue; -fx-border-radius: 6; }
+
+/* ---- Top bar ---- */
+
+.top-bar { -fx-background-color: blue; -fx-padding: 12 24; }
+.top-bar .label { -fx-text-fill: white; }
+.app-name { -fx-font-size: 18px; -fx-font-weight: bold; }
+.user-name { -fx-font-weight: bold; }
+.top-bar .user-details { -fx-font-size: 13px; -fx-text-fill: #d3dbf5; }
+.top-bar .button { -fx-background-color: transparent; -fx-text-fill: white; -fx-background-radius: 6; }
+.top-bar .button:hover { -fx-background-color: #3d56a8; }
+.top-bar .button.current { -fx-background-color: blue-dark; -fx-font-weight: bold; }
+.top-bar .button:focused { -fx-border-color: white; -fx-border-radius: 6; -fx-border-insets: 0; -fx-padding: 8 15; }
+
+/* ---- Events page ---- */
+
+.page { -fx-padding: 28 32; }
+.list-side > .list-view { -fx-border-color: line transparent transparent transparent; }
+.details-side { -fx-background-color: ground; -fx-padding: 24; }
+.list-side { -fx-padding: 24 20 0 24; }
+
+.list-view .list-cell { -fx-background-color: transparent; -fx-padding: 12 10; }
+.list-view .list-cell:filled { -fx-border-color: transparent transparent line transparent; }
+.list-view .list-cell:filled:hover { -fx-background-color: #f6f7fb; }
+.list-side > .list-view .list-cell:filled:selected { -fx-background-color: #e3e8f7; }
+.row-title { -fx-font-size: 15px; -fx-font-weight: bold; }
+
+.leaf {
+    -fx-background-color: line, paper;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 6, 5;
+    -fx-pref-width: 52;
+}
+.leaf-month {
+    -fx-background-color: blue;
+    -fx-background-radius: 6 6 0 0;
+    -fx-text-fill: white;
+    -fx-font-size: 12px;
+    -fx-alignment: center;
+    -fx-padding: 2 0;
+}
+.leaf-day { -fx-font-size: 22px; -fx-font-weight: bold; -fx-padding: 2 0 4 0; }
+
+.chip { -fx-font-size: 13px; -fx-background-radius: 5; -fx-padding: 3 9; }
+.chip.status-available { -fx-background-color: #dff0e6; -fx-text-fill: #1c6341; }
+.chip.status-full { -fx-background-color: #fdeccb; -fx-text-fill: #7a4a00; }
+.chip.status-finished { -fx-background-color: #e6e8ed; -fx-text-fill: #4a5162; }
+.chip.status-cancelled { -fx-background-color: #fbe0dd; -fx-text-fill: #93291f; }
+
+.ticket { -fx-background-color: paper; -fx-background-radius: 12; }
+.ticket-head { -fx-padding: 22 28; -fx-background-radius: 12 12 0 0; }
+.ticket-head.status-available { -fx-background-color: #1f6b47; }
+.ticket-head.status-full { -fx-background-color: #8a5400; }
+.ticket-head.status-finished { -fx-background-color: #545b6c; }
+.ticket-head.status-cancelled { -fx-background-color: red; }
+.ticket-head .label { -fx-text-fill: white; }
+.ticket-title { -fx-font-size: 26px; -fx-font-weight: bold; }
+.ticket-body { -fx-padding: 24 28 28 28; }
+.ticket .progress-bar { -fx-padding: 8 0 0 0; }
+.seat-number { -fx-font-size: 40px; -fx-font-weight: bold; }
+.ticket-tear {
+    -fx-border-color: #b4b9c7 transparent transparent transparent;
+    -fx-border-style: segments(6, 6);
+    -fx-border-width: 2;
+    -fx-min-height: 2;
+    -fx-max-height: 2;
+}
+.progress-bar > .track { -fx-background-color: #e6e8ed; -fx-background-insets: 0; -fx-background-radius: 4; }
+.progress-bar > .bar { -fx-background-color: blue; -fx-background-insets: 0; -fx-background-radius: 4; -fx-padding: 5; }
+
+/* ---- Participants page ---- */
+
+.table-view .column-header, .table-view .column-header-background .filler {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent transparent line transparent;
+    -fx-size: 40;
+}
+.table-view .column-header-background { -fx-background-color: ground; }
+.table-view .column-header .label { -fx-alignment: center-left; -fx-text-fill: quiet; -fx-padding: 0 6; }
+.table-view .table-cell { -fx-padding: 12 10; -fx-border-color: transparent; -fx-alignment: center-left; }
+.table-row-cell { -fx-background-color: transparent; -fx-border-color: transparent transparent line transparent; }
+.table-row-cell:empty { -fx-border-color: transparent; }
+.table-row-cell:filled:hover { -fx-background-color: #f6f7fb; }
+.table-row-cell:filled:selected { -fx-background-color: #e3e8f7; }
+.table-row-cell:selected .table-cell { -fx-text-fill: ink; }
+
+/* ---- Message and dialogs ---- */
+
+.toast {
+    -fx-background-color: ink;
+    -fx-background-radius: 8;
+    -fx-text-fill: white;
+    -fx-padding: 12 20;
+    -fx-translate-y: -24;
+}
+.dialog-pane { -fx-background-color: paper; }
+.dialog-pane > .content, .dialog-pane > .content.label { -fx-padding: 4 24 12 24; -fx-text-fill: ink; }
+.dialog-pane:header .header-panel { -fx-background-color: paper; -fx-padding: 24 24 8 24; }
+.dialog-pane:header .header-panel .label { -fx-font-size: 20px; -fx-font-weight: bold; -fx-wrap-text: true; }
+.dialog-pane > .button-bar > .container { -fx-padding: 12 24 24 24; }
