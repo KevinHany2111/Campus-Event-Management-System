@@ -40,7 +40,7 @@
     -fx-cursor: hand;
 }
 .button:hover { -fx-background-color: #b9bfce, #f7f7fa; }
-.button:focused { -fx-background-color: blue, paper; -fx-background-insets: -1, 1; }
+.button:focus-visible { -fx-background-color: blue, paper; -fx-background-insets: -1, 1; }
 .button.primary, .dialog-pane .button:default {
     -fx-background-color: blue;
     -fx-background-insets: 0;
@@ -48,7 +48,7 @@
     -fx-font-weight: bold;
 }
 .button.primary:hover, .dialog-pane .button:default:hover { -fx-background-color: blue-dark; }
-.button.primary:focused, .dialog-pane .button:default:focused {
+.button.primary:focus-visible, .dialog-pane .button:default:focus-visible {
     -fx-background-color: blue, paper, blue;
     -fx-background-insets: -3, -1, 0;
     -fx-background-radius: 8, 7, 6;
@@ -56,7 +56,7 @@
 .button.danger-text { -fx-text-fill: red; }
 .dialog-pane .button.danger { -fx-background-color: red; -fx-background-insets: 0; -fx-text-fill: white; }
 .dialog-pane .button.danger:hover { -fx-background-color: #87241f; }
-.dialog-pane .button.danger:focused { -fx-background-color: red, paper, red; -fx-background-insets: -3, -1, 0; }
+.dialog-pane .button.danger:focus-visible { -fx-background-color: red, paper, red; -fx-background-insets: -3, -1, 0; }
 
 .text-field, .combo-box, .date-picker, .text-area {
     -fx-background-color: #b4b9c7, paper;
@@ -92,7 +92,7 @@
     -fx-cursor: hand;
 }
 .segments .toggle-button:selected { -fx-background-color: paper; -fx-text-fill: ink; -fx-font-weight: bold; }
-.segments .toggle-button:focused { -fx-border-color: blue; -fx-border-radius: 6; }
+.segments .toggle-button:focus-visible { -fx-border-color: blue; -fx-border-radius: 6; }
 
 /* ---- Top bar ---- */
 
@@ -104,7 +104,7 @@
 .top-bar .button { -fx-background-color: transparent; -fx-text-fill: white; -fx-background-radius: 6; }
 .top-bar .button:hover { -fx-background-color: #3d56a8; }
 .top-bar .button.current { -fx-background-color: blue-dark; -fx-font-weight: bold; }
-.top-bar .button:focused { -fx-border-color: white; -fx-border-radius: 6; -fx-border-insets: 0; -fx-padding: 8 15; }
+.top-bar .button:focus-visible { -fx-border-color: white; -fx-border-radius: 6; -fx-border-insets: 0; -fx-padding: 8 15; }
 
 /* ---- Events page ---- */
 

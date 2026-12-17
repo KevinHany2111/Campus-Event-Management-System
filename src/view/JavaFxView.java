@@ -60,7 +60,7 @@ public class JavaFxView implements IEventView {
         scene.getStylesheets().add(stylesheet());
         stage.setTitle("Campus Events");
         stage.setMinWidth(900);
-        stage.setMinHeight(600);
+        stage.setMinHeight(700);
         stage.setScene(scene);
     }
 
