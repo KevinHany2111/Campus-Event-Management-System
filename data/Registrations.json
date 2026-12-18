@@ -1,0 +1,14 @@
+[
+    {
+        "participantId": 1,
+        "eventId": 1,
+        "waitlisted": false,
+        "timestamp": "2026-12-18 04:39:42"
+    },
+    {
+        "participantId": 2,
+        "eventId": 1,
+        "waitlisted": false,
+        "timestamp": "2026-12-18 04:40:03"
+    }
+]

@@ -1,33 +1,58 @@
 [
     {
-        "id": 1,
-        "name": "Mona Ali",
-        "email": "mona@uni.edu",
+        "facultyId": "2100123",
         "password": "1234",
         "role": "STUDENT",
-        "facultyId": "2100123",
+        "name": "Mona Ali",
+        "id": 1,
+        "email": "mona@uni.edu",
         "notifications": [
             {
                 "message": "You are registered for AI Workshop.",
                 "timestamp": "2026-12-08 10:15:00"
+            },
+            {
+                "message": "Confirmed registration for 'Elga3ga3on': baba",
+                "timestamp": "2026-12-18 04:39:42"
             }
         ]
     },
     {
-        "id": 2,
-        "name": "Dr. Ahmed Hassan",
-        "email": "ahmed@uni.edu",
         "password": "1234",
         "role": "STAFFMEMBER",
+        "name": "Dr. Ahmed Hassan",
+        "id": 2,
         "title": "Lecturer",
+        "email": "ahmed@uni.edu",
+        "notifications": [{
+            "message": "You are registered for event 'Elga3ga3on' on 2026-12-25 at Here.",
+            "timestamp": "2026-12-18 04:40:03"
+        }]
+    },
+    {
+        "password": "1234",
+        "role": "EVENTMANAGER",
+        "name": "Admin Account",
+        "id": 3,
+        "email": "1234",
         "notifications": []
     },
     {
-        "id": 3,
-        "name": "Sara Manager",
-        "email": "sara@uni.edu",
-        "password": "admin",
-        "role": "EVENTMANAGER",
-        "notifications": []
+        "facultyId": "3",
+        "password": "1234",
+        "role": "STUDENT",
+        "name": "Youssef Eladawy",
+        "id": 4,
+        "email": "yusuf@uni.edu",
+        "notifications": [
+            {
+                "message": "You are registered for event 'Elga3ga3on' on 2026-12-25 at Here.",
+                "timestamp": "2026-12-18 04:38:54"
+            },
+            {
+                "message": "Unregistered from 'Elga3ga3on': bobo",
+                "timestamp": "2026-12-18 04:39:24"
+            }
+        ]
     }
 ]
