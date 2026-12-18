@@ -1,6 +1,6 @@
 @startuml Campus_Event_Management_Final_UML
 
-title Campus Event Management System — Final UML Class Diagram\n(6 Finalized Patterns: 1. MVC, 2. Strategy, 3. Observer, 4. Facade, 5. Template Method, 6. State)\nConsole-Based View Contract
+title Campus Event Management System — Final UML Class Diagram\n(6 Finalized Patterns: 1. MVC, 2. Strategy, 3. Observer, 4. Facade, 5. Template Method, 6. State)\nJavaFX View
 
 ' ============================================================
 ' DIAGRAM STYLING & ORTHOGONAL ROUTING (HORIZONTAL & VERTICAL)
@@ -36,36 +36,154 @@ package "Application Entry" #F4F6F7 {
 }
 
 ' ============================================================
-' PATTERN 1: MVC — VIEW & CONTROLLER BOUNDARIES
-' (Console-Based View with Swappable IEventView Contract)
+' PATTERN 1: MVC — VIEW MODULE (JavaFX)
+' The Controller calls IEventView; the View reports user actions through IViewListener
 ' ============================================================
-package "Pattern 1: MVC — View Module (Console-Based)" #E8F8F5 {
+package "javafx" #F4F6F7 {
+    class Stage
+    class "Dialog<T>" as Dialog
+}
+
+package "Pattern 1: MVC — View Module (JavaFX)" #E8F8F5 {
+
     interface IEventView <<interface>> {
-        + showAuthMenu(): int
-        + showMainMenu(role: Role): int
-        + promptInput(label: String): String
-        + promptInt(label: String): int
-        + promptBoolean(label: String): boolean
+        + setListener(listener: IViewListener): void
+        + showAuthScreen(): void
+        + showMainScreen(user: Person): void
         + displayEvents(events: List<Event>): void
-        + displayParticipants(participants: List<Person>): void
+        + displayParticipants(eventId: int, participants: List<Person>): void
         + displayNotifications(notifications: List<Notification>): void
         + showMessage(message: String): void
         + showError(error: String): void
     }
 
-    class ConsoleView {
-        - scanner: Scanner
-        + ConsoleView()
-        + showAuthMenu(): int
-        + showMainMenu(role: Role): int
-        + promptInput(label: String): String
-        + promptInt(label: String): int
-        + promptBoolean(label: String): boolean
-        + displayEvents(events: List<Event>): void
-        + displayParticipants(participants: List<Person>): void
-        + displayNotifications(notifications: List<Notification>): void
-        + showMessage(message: String): void
-        + showError(error: String): void
+    interface IViewListener <<interface>> {
+        + onSignUp(name: String, email: String, password: String, role: Role, extraInfo: String): void
+        + onLogin(email: String, password: String): void
+        + onLogout(): void
+        + onViewEvents(): void
+        + onViewNotifications(): void
+        + onViewParticipants(eventId: int): void
+        + onRegister(eventId: int): void
+        + onUnregister(eventId: int): void
+        + onAddEvent(title: String, date: String, location: String, capacity: int, hasWaitingList: boolean): void
+        + onUpdateEvent(eventId: int, title: String, date: String, location: String, newStatus: EventStatus): void
+        + onCancelEvent(eventId: int): void
+        + onManagerRegister(eventId: int, targetUserId: int, message: String): void
+        + onManagerUnregister(eventId: int, targetUserId: int, message: String): void
+    }
+
+    class JavaFxView {
+        - stage: Stage
+        - listener: IViewListener
+        - authScreen: AuthScreen
+        - mainScreen: MainScreen
+        + JavaFxView(stage: Stage)
+        + {static} stylesheet(): String
+    }
+
+    ' ============================================================
+    ' view.screen: WHAT FILLS THE WINDOW
+    ' ============================================================
+    package "view.screen" #FEF9E7 {
+        class AuthScreen {
+            - listener: IViewListener
+            + AuthScreen(listener: IViewListener)
+            + showError(error: String): void
+        }
+
+        class MainScreen {
+            - eventsPage: EventsPage
+            - participantsPage: ParticipantsPage
+            - notificationsPage: NotificationsPage
+            + MainScreen(window: Window, user: Person, listener: IViewListener)
+            + showEvents(events: List<Event>): void
+            + showParticipants(eventId: int, participants: List<Person>): void
+            + showNotifications(notifications: List<Notification>): void
+        }
+
+        class EventsPage {
+            - events: ObservableList<Event>
+            - visibleEvents: FilteredList<Event>
+            - details: EventDetailsPane
+            - listener: IViewListener
+            ~ setEvents(newEvents: List<Event>): void
+            ~ findEvent(eventId: int): Event
+            - applyFilter(): void
+        }
+
+        class EventDetailsPane {
+            - role: Role
+            - listener: IViewListener
+            ~ show(event: Event): void
+            - addParticipantActions(actions: FlowPane, event: Event): void
+            - addManagerActions(actions: FlowPane, event: Event): void
+        }
+
+        class ParticipantsPage {
+            - people: ObservableList<Person>
+            - visiblePeople: FilteredList<Person>
+            - event: Event
+            ~ show(event: Event, participants: List<Person>): void
+            - applySearch(): void
+        }
+
+        class NotificationsPage {
+            - listView: ListView<Notification>
+            ~ show(notifications: List<Notification>): void
+        }
+
+        class EventCell {
+            # updateItem(event: Event, empty: boolean): void
+        }
+
+        class CampusIllustration {
+            # layoutChildren(): void
+        }
+    }
+
+    ' ============================================================
+    ' view.dialog: FORMS AND QUESTIONS
+    ' ============================================================
+    package "view.dialog" #F5EEF8 {
+        abstract class "FormDialog<T>" as FormDialog {
+            ~ {abstract} validate(): String
+            ~ {abstract} readValues(): T
+            ~ addField(label: String, input: Node): void
+            ~ addPlain(node: Node): void
+            ~ {static} readPositiveInt(text: String): int
+        }
+
+        class EventFormDialog {
+            - event: Event
+            + EventFormDialog(owner: Window, event: Event)
+            ~ validate(): String
+            ~ readValues(): Values
+        }
+
+        class ParticipantDialog {
+            + {static} toRegister(owner: Window, event: Event): ParticipantDialog
+            + {static} toUnregister(owner: Window, event: Event, person: Person): ParticipantDialog
+            ~ validate(): String
+            ~ readValues(): Values
+        }
+
+        class MessageDialogs <<utility>> {
+            + {static} showError(owner: Window, error: String): void
+            + {static} confirm(owner: Window, question: String, details: String, confirmText: String, keepText: String): boolean
+        }
+    }
+
+    package "view.util" #FDFEFE {
+        class ViewText <<utility>> {
+            + {static} status(status: EventStatus): String
+            + {static} statusStyle(status: EventStatus): String
+            + {static} role(role: Role): String
+            + {static} seats(event: Event): String
+            + {static} takenShare(event: Event): double
+            + {static} parseDate(date: String): LocalDate
+            + {static} longDate(date: String): String
+        }
     }
 }
 
@@ -76,13 +194,24 @@ package "Pattern 1: MVC — Controller Module" #EBF5FB {
         - currentUser: Person
         + AppController(view: IEventView, eventFacade: CampusEventFacade)
         + run(): void
-        - handleAuthLoop(): void
-        - handleSignUp(): void
-        - handleLogin(): void
-        - handleLogout(): void
-        - handleStudentOrStaffMenu(): void
-        - handleEventManagerMenu(): void
         + getCurrentUser(): Person
+        .. Account ..
+        + onSignUp(name: String, email: String, password: String, role: Role, extraInfo: String): void
+        + onLogin(email: String, password: String): void
+        + onLogout(): void
+        .. Navigation ..
+        + onViewEvents(): void
+        + onViewNotifications(): void
+        + onViewParticipants(eventId: int): void
+        .. Student / Staff ..
+        + onRegister(eventId: int): void
+        + onUnregister(eventId: int): void
+        .. Event Manager ..
+        + onAddEvent(title: String, date: String, location: String, capacity: int, hasWaitingList: boolean): void
+        + onUpdateEvent(eventId: int, title: String, date: String, location: String, newStatus: EventStatus): void
+        + onCancelEvent(eventId: int): void
+        + onManagerRegister(eventId: int, targetUserId: int, message: String): void
+        + onManagerUnregister(eventId: int, targetUserId: int, message: String): void
     }
 }
 
@@ -442,15 +571,41 @@ package "Pattern 1: MVC — Model Layer" #FDFEFE {
 ' ============================================================
 
 ' --- Application Bootstrap (Instantiation Dependencies) ---
-Main ..> ConsoleView : instantiates
+Main ..> JavaFxView : instantiates
 Main ..> CampusEventFacade : instantiates
 Main ..> AppController : instantiates
 
 ' --- Pattern 1: MVC Relationships ---
-IEventView <|.. ConsoleView
+IEventView <|.. JavaFxView
+IViewListener <|.. AppController
 AppController o-- "1" IEventView : - view
 AppController o-- "1" CampusEventFacade : - eventFacade
 AppController --> "0..1" Person : - currentUser
+
+' --- View Layer Relationships ---
+IEventView ..> IViewListener : registers
+JavaFxView o-- "0..1" IViewListener : - listener
+
+' --- Window and screens ---
+JavaFxView o-- "1" Stage : - stage
+JavaFxView *-- "0..1" AuthScreen
+JavaFxView *-- "0..1" MainScreen
+JavaFxView ..> MessageDialogs : shows errors
+AuthScreen *-- "1" CampusIllustration
+MainScreen *-- "1" EventsPage
+MainScreen *-- "1" ParticipantsPage
+MainScreen *-- "1" NotificationsPage
+EventsPage *-- "1" EventDetailsPane
+EventsPage *-- "*" EventCell
+
+' --- Dialogs ---
+Dialog <|-- FormDialog
+FormDialog <|-- EventFormDialog
+FormDialog <|-- ParticipantDialog
+EventsPage ..> EventFormDialog : new event
+EventDetailsPane ..> EventFormDialog : edit
+EventDetailsPane ..> MessageDialogs : confirm
+ParticipantsPage ..> ParticipantDialog : opens
 
 ' --- Pattern 4: Facade Relationships ---
 CampusEventFacade o-- "1" PersonModel : - personModel
