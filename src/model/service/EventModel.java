@@ -153,39 +153,6 @@ public class EventModel implements EventSubject {
         return new ArrayList<>(events);
     }
 
-    // matches the exact ID or part of the title, date or location
-    public List<Event> searchEvents(String keyword) {
-
-        // if the keyword is null or empty, return all events
-        if (isBlank(keyword)) {
-            return getAllEvents();
-        }
-
-        // remove unnecessary spaces and convert the keyword to lowercase
-        // lowercase comparison makes the search case-insensitive
-        String key = keyword.trim().toLowerCase();
-
-        // create an empty list to store matching events
-        List<Event> matches = new ArrayList<>();
-
-        // loop through all events and check whether each one matches the keyword
-        for (Event event : events) {
-
-            // check whether the keyword matches the event ID exactly
-            // or appears anywhere inside the title, date or location
-            if (String.valueOf(event.getId()).equals(key)
-                    || event.getTitle().toLowerCase().contains(key)
-                    || event.getDate().toLowerCase().contains(key)
-                    || event.getLocation().toLowerCase().contains(key)) {
-
-                // add the event to the result list if any condition matches
-                matches.add(event);
-            }
-        }
-
-        // return all matching events
-        return matches;
-    }
 
     // saves the current events list using the JsonHandler
     public void saveChanges() {
