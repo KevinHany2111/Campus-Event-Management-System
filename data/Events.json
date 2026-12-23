@@ -1,10 +1,62 @@
-[{
-    "date": "2026-12-25",
-    "registrationStatus": "AVAILABLE",
-    "availableSeats": 2,
-    "hasWaitingList": true,
-    "location": "Here",
-    "id": 1,
-    "title": "Elga3ga3on",
-    "capacity": 4
-}]
+[
+    {
+        "date": "2026-12-25",
+        "registrationStatus": "FULLY_BOOKED",
+        "availableSeats": 0,
+        "hasWaitingList": true,
+        "location": "Here",
+        "id": 1,
+        "title": "Elga3ga3on",
+        "capacity": 4
+    },
+    {
+        "date": "2026-12-26",
+        "registrationStatus": "FULLY_BOOKED",
+        "availableSeats": 0,
+        "hasWaitingList": true,
+        "location": "Hall A",
+        "id": 2,
+        "title": "Event 1 - Campus Seminar",
+        "capacity": 5
+    },
+    {
+        "date": "2026-12-27",
+        "registrationStatus": "AVAILABLE",
+        "availableSeats": 2,
+        "hasWaitingList": true,
+        "location": "Hall B",
+        "id": 3,
+        "title": "Event 2 - Tech Workshop",
+        "capacity": 5
+    },
+    {
+        "date": "2026-12-28",
+        "registrationStatus": "AVAILABLE",
+        "availableSeats": 3,
+        "hasWaitingList": false,
+        "location": "Room 101",
+        "id": 4,
+        "title": "Event 3 - Career Fair",
+        "capacity": 5
+    },
+    {
+        "date": "2026-12-29",
+        "registrationStatus": "AVAILABLE",
+        "availableSeats": 2,
+        "hasWaitingList": true,
+        "location": "Main Auditorium",
+        "id": 5,
+        "title": "Event 4 - Design Talk",
+        "capacity": 5
+    },
+    {
+        "date": "2026-12-30",
+        "registrationStatus": "AVAILABLE",
+        "availableSeats": 3,
+        "hasWaitingList": true,
+        "location": "Lab 2",
+        "id": 6,
+        "title": "Event 5 - Student Meetup",
+        "capacity": 5
+    }
+]
