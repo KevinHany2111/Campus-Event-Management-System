@@ -1,0 +1,12 @@
+# Compiled Java output
+out/
+bin/
+*.class
+
+# Local IDE settings (machine-specific paths)
+.vscode/
+.idea/
+*.iml
+
+# JVM crash logs
+hs_err_pid*
