@@ -26,7 +26,7 @@ import org.json.JSONObject;
  *   - postLoad() is an optional HOOK: it does nothing here, and a subclass
  *     may override it to do extra work after loading
  *
- * <T> the type stored in the file (Person, Event or Registration)
+ * <T> the generic type parameter stored in the file (Person, Event or Registration)
  */
 public abstract class JsonHandler<T> {
 
@@ -50,7 +50,7 @@ public abstract class JsonHandler<T> {
             ensureFileExists();
 
             // Read the whole file into one String
-            // Files.readString reads the file as UTF-8 text (Java 11+)
+            // Files.readString reads the file as text
             String text = Files.readString(Path.of(filePath));
 
             // An empty file is treated like an empty list []
@@ -97,6 +97,7 @@ public abstract class JsonHandler<T> {
     }
 
     /** Creates the folder and an empty [] file if the file does not exist yet */
+    //verifies..initializes the target file
     private void ensureFileExists() throws IOException {
         File file = new File(filePath);
         if (file.exists()) {
@@ -113,6 +114,7 @@ public abstract class JsonHandler<T> {
         return filePath;
     }
 
+    //Hollywood Principle: Don't call us, we'll call you.
     /** STEP: turn one JSON object from the file into a Java object */
     protected abstract T parseItem(JSONObject jsonObj);
 

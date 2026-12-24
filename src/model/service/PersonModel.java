@@ -15,9 +15,6 @@ import model.persistence.JsonHandler;
  *
  * It keeps all accounts in memory (the "accounts" list) and uses a
  * JsonHandler<Person> to load them from / save them to Accounts.json.
- * It only knows the abstract JsonHandler type, so the storage could be
- * swapped without changing this class.
- *
  * Errors (duplicate email, wrong password, empty fields) are reported with
  * IllegalArgumentException; the Controller catches it and tells the View to show the message.
  */
@@ -34,9 +31,7 @@ public class PersonModel {
 
     /**
      * Sign up. Creates the right kind of account and saves it.
-     *
-     * param extraInfo: facultyId for a STUDENT, job title for a STAFFMEMBER,
-     *                  ignored for an EVENTMANAGER
+     * extraInfo: facultyId for a STUDENT, job title for a STAFFMEMBER, ignored for an EVENTMANAGER
      * throws IllegalArgumentException if a field is empty or the email is already used
      */
     public Person createAccount(String name, String email, String password, Role role, String extraInfo) {
@@ -49,7 +44,7 @@ public class PersonModel {
         }
 
         int id = Person.nextId();
-        String extra = (extraInfo == null) ? "" : extraInfo.trim();
+        String extra = extraInfo.trim();
 
         Person person;
         switch (role) {
@@ -71,7 +66,6 @@ public class PersonModel {
 
     /**
      * Log in. Returns the matching account.
-     *
      * throws IllegalArgumentException if the email or password is wrong
      */
     public Person authenticate(String email, String password) {
@@ -95,9 +89,6 @@ public class PersonModel {
 
     /** Returns the account with this email (case does not matter), or null if there is none. */
     public Person findByEmail(String email) {
-        if (email == null) {
-            return null;
-        }
         for (Person p : accounts) {
             if (p.getEmail().equalsIgnoreCase(email.trim())) {
                 return p;
@@ -120,6 +111,6 @@ public class PersonModel {
     }
 
     private boolean isBlank(String s) {
-        return s == null || s.trim().isEmpty();
+        return s.trim().isEmpty();
     }
 }

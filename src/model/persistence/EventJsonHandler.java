@@ -27,18 +27,15 @@ public class EventJsonHandler extends JsonHandler<Event> {
 
     @Override
     protected Event parseItem(JSONObject jsonObj) {
-        int capacity = jsonObj.getInt("capacity");
-
         // Loading constructor: gives the saved availableSeats straight to Event,
         // which checks that 0 <= availableSeats <= capacity.
-        // If the key is missing, every seat counts as free.
         Event event = new Event(
                 jsonObj.getInt("id"),
                 jsonObj.getString("title"),
                 jsonObj.getString("date"),
                 jsonObj.getString("location"),
-                capacity,
-                jsonObj.optInt("availableSeats", capacity),
+                jsonObj.getInt("capacity"),
+                jsonObj.getInt("availableSeats"),
                 jsonObj.getBoolean("hasWaitingList"));
 
         // "AVAILABLE" (text) -> EventStatus.AVAILABLE (enum value)
@@ -60,17 +57,11 @@ public class EventJsonHandler extends JsonHandler<Event> {
         return obj;
     }
 
-    /**
-     * HOOK: after loading,
-     *  1. give each event the State object that matches its saved status
-     *     (the State object itself is not stored in the file), and
-     *  2. move the event id counter past the biggest saved id.
-     */
+    /** HOOK: after loading, set the id counter to the biggest saved id. */
     @Override
     protected void postLoad(List<Event> items) {
         int maxId = 0;
         for (Event e : items) {
-            e.syncStateFromStatus();
             if (e.getId() > maxId) {
                 maxId = e.getId();
             }

@@ -46,11 +46,10 @@ public abstract class Person {
      * so the next new account does not reuse an id that already exists.
      */
     public static void updateIdCounter(int maxId) {
-        if (maxId > idCounter) {
-            idCounter = maxId;
-        }
+        idCounter = maxId;
     }
-
+    // Getters: AccountJsonHandler uses them to read the object's values
+    // and write them to the JSON file
     public int getId() {
         return id;
     }
@@ -78,7 +77,7 @@ public abstract class Person {
 
     /** Returns true if the given password matches this account's password. */
     public boolean checkPassword(String password) {
-        return this.password != null && this.password.equals(password);
+        return this.password.equals(password);
     }
 
     public Role getRole() {
@@ -92,10 +91,11 @@ public abstract class Person {
 
     /**
      * Returns the notifications oldest first.
-     * The list is read-only: new ones must go through addNotification().
+     * The list is read-only (Encapsulation): new ones must go through addNotification().
      */
     public List<Notification> getNotifications() {
         return Collections.unmodifiableList(notifications);
+        //If tried to modify it java throws UnsupportedOperationException
     }
 
     @Override

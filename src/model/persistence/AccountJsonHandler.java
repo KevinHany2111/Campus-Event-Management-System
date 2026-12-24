@@ -42,15 +42,14 @@ public class AccountJsonHandler extends JsonHandler<Person> {
         // "STUDENT" (text) -> Role.STUDENT (enum value)
         Role role = Role.valueOf(jsonObj.getString("role"));
 
-        // Build the right subclass for this role.
+        // Build the right subclass for this role (Polymorphic parsing)
         Person person;
         switch (role) {
             case STUDENT:
-                // optString returns "" instead of crashing if the key is missing.
-                person = new Student(id, name, email, password, jsonObj.optString("facultyId", ""));
+                person = new Student(id, name, email, password, jsonObj.getString("facultyId"));
                 break;
             case STAFFMEMBER:
-                person = new StaffMember(id, name, email, password, jsonObj.optString("title", ""));
+                person = new StaffMember(id, name, email, password, jsonObj.getString("title"));
                 break;
             default: // EVENTMANAGER
                 person = new EventManager(id, name, email, password);
@@ -59,12 +58,10 @@ public class AccountJsonHandler extends JsonHandler<Person> {
 
         // Notifications are stored oldest first, so adding them in the same
         // order keeps the user's notification history chronological.
-        JSONArray notes = jsonObj.optJSONArray("notifications");
-        if (notes != null) {
-            for (int i = 0; i < notes.length(); i++) {
-                JSONObject n = notes.getJSONObject(i);
-                person.addNotification(new Notification(n.getString("message"), n.getString("timestamp")));
-            }
+        JSONArray notes = jsonObj.getJSONArray("notifications");
+        for (int i = 0; i < notes.length(); i++) {
+            JSONObject n = notes.getJSONObject(i);
+            person.addNotification(new Notification(n.getString("message"), n.getString("timestamp")));
         }
         return person;
     }
@@ -78,7 +75,7 @@ public class AccountJsonHandler extends JsonHandler<Person> {
         obj.put("password", person.getPassword());
         obj.put("role", person.getRole().name());   // Role.STUDENT -> "STUDENT"
 
-        // Extra field that only some subclasses have
+        // Extra field that only some subclasses have (Downcasting)
         if (person instanceof Student) {
             obj.put("facultyId", ((Student) person).getFacultyId());
         } else if (person instanceof StaffMember) {
@@ -96,7 +93,7 @@ public class AccountJsonHandler extends JsonHandler<Person> {
         return obj;
     }
 
-    /** HOOK: after loading, move the id counter past the biggest saved id. */
+    /** HOOK: after loading, set the id counter to the biggest saved id. */
     @Override
     protected void postLoad(List<Person> items) {
         int maxId = 0;
