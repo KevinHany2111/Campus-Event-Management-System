@@ -6,7 +6,6 @@ A desktop application for managing campus events and registrations, built with *
 |---|---|
 | **Course** | CSE336s: Software Design Patterns (Fall 2026) |
 | **Assigned scenario** | Scenario B: Campus Event Management |
-| **Team ID** | `[Add Team ID]` |
 | **Java version** | JDK 17 or newer |
 
 ## Table of Contents
